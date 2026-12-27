@@ -1,0 +1,44 @@
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 24px;
+    padding: 16px;
+}
+
+.catalog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 16px 12px;
+}
+
+.catalog-controls input,
+.catalog-controls button {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--text-h);
+  font: 500 15px/1.4 var(--sans);
+}
+
+.catalog-controls input {
+  box-sizing: border-box;
+  width: min(100%, 260px);
+  background: var(--bg);
+}
+
+.catalog-controls button {
+  cursor: pointer;
+}
+
+.catalog-controls button:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.catalog-controls :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
