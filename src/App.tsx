@@ -1,19 +1,35 @@
 import './App.css';
 import ProductCard from './components/ProductCard.tsx';
-import { useReducer, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { products } from './products.ts';
+import { useRef, useState } from 'react';
+import { getProducts, getProduct, getProductsPage } from './api/products';
+import type { Product, ProductsResponse, PaginatedProductsResponse } from './types/product';
+import { Link, useSearchParams } from 'react-router';
 import { useDebounce } from './hooks/useDebounce.ts';
-import { cartReducer } from './reducers/cartReducer.ts';
 import Header from './components/Header';
-import { CartContext } from './context/CartContext';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAppDispatch, useAppSelector } from './store/hooks';
+import { addItem, removeItem } from './store/cartSlice';
+import { selectCart } from './store/cartSelectors.ts';
+import FavoriteButton from './components/FavoriteButton';
+
+type SortStrategy = (a: Product, b: Product) => number;
+
+const sortStrategies = new Map<string, SortStrategy>([
+  ['price', (a, b) => a.price - b.price],
+  ['name', (a, b) => a.name.localeCompare(b.name)],
+  ['averageRating', (a, b) => b.averageRating - a.averageRating],
+]);
 
 function App() {
-  const [cart, dispatch] = useReducer(cartReducer, []);
-  const [items, setItems] = useState(products);
+  const dispatch = useAppDispatch();
+  const cart = useAppSelector(selectCart);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const sort = searchParams.get('sort');
   const category = searchParams.get('category');
+  const rawPage = Number(searchParams.get('page'));
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [search, setSearch] = useState('');
@@ -21,6 +37,24 @@ function App() {
 
   const [secondSearch, setSecondSearch] = useState('');
   const secondDebouncedSearch = useDebounce(secondSearch, 2000);
+
+  const queryClient = useQueryClient();
+  const limit = 2;
+
+  const hasFilters = Boolean(debouncedSearch || category || sort);
+
+  const { data, isPending, isError, error } = useQuery<
+    ProductsResponse | PaginatedProductsResponse
+  >({
+    queryKey: hasFilters ? ['products'] : ['products', 'page', page, limit],
+
+    queryFn: ({ signal }) =>
+      hasFilters ? getProducts(signal) : getProductsPage({ page, limit }, signal),
+
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const items = data?.products ?? [];
 
   function handleFocusSearch() {
     searchInputRef.current?.focus();
@@ -30,37 +64,40 @@ function App() {
     searchInputRef.current?.blur();
   }
 
-  const sortedItems = sort === 'price'
-    ? [...items].sort((a, b) => a.price - b.price)
-    : items;
+  const strategy = sortStrategies.get(sort ?? '');
+
+  const sortedItems = strategy ? [...items].sort(strategy) : items;
 
   const filteredItems = sortedItems.filter(product => {
-    const matchesCategory =
-      !category || product.category === category;
+    const matchesCategory = !category || product.category === category;
 
-    const matchesSearch = product.name
-      .toLowerCase()
-      .includes(debouncedSearch.toLowerCase());
+    const matchesSearch = product.name.toLowerCase().includes(debouncedSearch.toLowerCase());
 
     return matchesCategory && matchesSearch;
   });
 
-  function handleUpdatePrice() {
-    const updatedItems = items.map(product =>
-      product.id === '2'
-        ? { ...product, price: 29999 }
-        : product
-    );
+  const totalPages =
+    data && 'totalPages' in data ? data.totalPages : Math.ceil(filteredItems.length / limit);
 
-    console.log(items === updatedItems);
-    console.log(items[0] === updatedItems[0]);
-    console.log(items[1] === updatedItems[1]);
+  const startIndex = (page - 1) * limit;
 
-    setItems(updatedItems);
+  const paginatedItems = hasFilters ? filteredItems.slice(startIndex, startIndex + limit) : items;
+
+  function setPage(nextPage: number) {
+    const params = new URLSearchParams(searchParams);
+
+    if (nextPage === 1) {
+      params.delete('page');
+    } else {
+      params.set('page', String(nextPage));
+    }
+
+    setSearchParams(params, { replace: true });
   }
 
-  function updateParam(key: string, value: string) {
+  function updateParam(key: string, value: string | null) {
     const params = new URLSearchParams(searchParams);
+    params.delete('page');
 
     if (value) {
       params.set(key, value);
@@ -71,14 +108,20 @@ function App() {
     setSearchParams(params);
   }
 
-  const totalQuantity = cart.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  );
+  function prefetchProduct(id: string) {
+    void queryClient
+      .query({
+        queryKey: ['products', id],
+        queryFn: ({ signal }) => getProduct(id, signal),
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 30,
+      })
+      .catch(() => undefined);
+  }
 
   return (
-    <CartContext value={totalQuantity}>
-      <Header/>
+    <>
+      <Header />
 
       <main>
         <section>
@@ -89,16 +132,11 @@ function App() {
           ) : (
             cart.map(item => (
               <div key={item.id}>
-                <p>{item.name} × {item.quantity}</p>
+                <p>
+                  {item.name} × {item.quantity}
+                </p>
 
-                <button
-                  onClick={() => dispatch({
-                    type: 'remove',
-                    payload: item.id,
-                  })}
-                >
-                  Remove
-                </button>
+                <button onClick={() => dispatch(removeItem(item.id))}>Remove</button>
               </div>
             ))
           )}
@@ -111,7 +149,10 @@ function App() {
             aria-label="Search products"
             placeholder="Search products..."
             value={search}
-            onChange={event => setSearch(event.target.value)}
+            onChange={event => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
           />
 
           <input
@@ -122,67 +163,95 @@ function App() {
             onChange={event => setSecondSearch(event.target.value)}
           />
 
-          <button onClick={handleFocusSearch}>
-            Focus search
-          </button>
+          <button onClick={handleFocusSearch}>Focus search</button>
 
-          <button onClick={handleBlurSearch}>
-            Blur search
-          </button>
+          <button onClick={handleBlurSearch}>Blur search</button>
 
-          <button onClick={() => updateParam('sort', 'price')}>
-            Sort by price
-          </button>
+          <button onClick={() => updateParam('sort', 'price')}>Sort by price</button>
 
-          <button onClick={() => updateParam('category', 'modern')}>
-            Modern
-          </button>
+          <button onClick={() => updateParam('sort', 'name')}>Sort by name</button>
 
-          <button onClick={() => updateParam('category', 'classic')}>
-            Classic
-          </button>
+          <button onClick={() => updateParam('sort', 'averageRating')}>Sort by rating</button>
 
-          <button onClick={() => updateParam('category', '')}>
-            All
-          </button>
+          <button onClick={() => updateParam('sort', null)}>Reset sorting</button>
 
-          <button onClick={handleUpdatePrice}>
-            Update price
-          </button>
+          <button onClick={() => updateParam('category', 'office')}>Office</button>
+
+          <button onClick={() => updateParam('category', 'kitchen')}>Kitchen</button>
+
+          <button onClick={() => updateParam('category', 'bedroom')}>Bedroom</button>
+
+          <button onClick={() => updateParam('category', '')}>All</button>
         </div>
 
         <p>First search: {debouncedSearch}</p>
         <p>Second search: {secondDebouncedSearch}</p>
 
-        {filteredItems.length === 0 ? (
+        {isPending ? (
+          <p role="status">Loading products...</p>
+        ) : isError ? (
+          <p role="alert">{error.message}</p>
+        ) : paginatedItems.length === 0 ? (
           <section>
             <h2>No products found</h2>
             <p>Please check back later.</p>
           </section>
         ) : (
           <div className="products-grid">
-            {filteredItems.map((product) => (
+            {paginatedItems.map(product => (
               <ProductCard
                 key={product.id}
                 name={product.name}
                 price={product.price}
                 category={product.category}
                 action={
-                  <button
-                    aria-label={`Add ${product.name} to cart`}
-                    onClick={() => dispatch({
-                      type: 'add',
-                      payload: product,
-                    })}
-                  >
-                    Add to cart
-                  </button>
-                }/>
+                  <>
+                    <Link
+                      to={`/products/${product.id}`}
+                      onMouseEnter={() => prefetchProduct(product.id)}
+                      onFocus={() => prefetchProduct(product.id)}
+                    >
+                      View Details
+                    </Link>
+
+                    <button
+                      aria-label={`Add ${product.name} to cart`}
+                      onClick={() => dispatch(addItem(product))}
+                    >
+                      Add to cart
+                    </button>
+
+                    <FavoriteButton productId={product.id} />
+                  </>
+                }
+              />
             ))}
           </div>
         )}
+
+        {totalPages > 1 && (
+          <nav aria-label="Pagination">
+            <button
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+            >
+              Previous
+            </button>
+
+            <span>
+              Page {page} of {totalPages}
+            </span>
+
+            <button
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </button>
+          </nav>
+        )}
       </main>
-    </CartContext>
+    </>
   );
 }
 
