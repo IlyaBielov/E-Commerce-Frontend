@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>React Quiz · Підготовка до співбесіди</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0c0d11;--panel:#15161c;--raised:#1b1c24;--line:#30313c;--text:#f4f4fa;--muted:#aaaabb;--accent:#b4a4ff;--wash:#26223e;--green:#60dca7;--red:#ff878d;--gold:#ffbf7b;--blue:#76ccff;--code:#0e0f15;--shadow:#0003}
+[data-theme=light]{color-scheme:light;--bg:#f6f6fa;--panel:white;--raised:#f5f5fa;--line:#dcdce7;--text:#191928;--muted:#606075;--accent:#6040cd;--wash:#efecff;--green:#087247;--red:#b92039;--gold:#98510c;--blue:#0068a4;--code:#f4f4fa;--shadow:#2827540d}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#8066ff10,transparent 65%),var(--bg);color:var(--text);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;min-height:100vh}
+header,main,footer{width:min(820px,92%);margin:auto}
+header,footer,.row,.brand,.tools,button{display:flex;align-items:center;gap:10px}
+header,footer,.row{justify-content:space-between}
+header{padding:28px 0}
+.brand{font-weight:650;font-size:18px;letter-spacing:-.6px}
+.brand svg{color:var(--accent);width:33px;height:33px}
+button{font:inherit;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:11px;color:inherit;min-height:44px;padding:10px 16px;font-weight:550;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1:focus{outline:none}
+button:disabled{cursor:default;opacity:1}
+@media(hover:hover){button:enabled:hover{border-color:var(--accent);transform:translateY(-2px)}.primary:hover{filter:brightness(1.08)}}
+button:enabled:active{transform:scale(.985)}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#theme{width:44px;padding:0;border-radius:50%}
+main{margin-top:clamp(12px,5vh,70px)}
+.card{box-shadow:0 18px 60px var(--shadow);background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;animation:appear .3s ease}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+.pad,.hero{padding:clamp(22px,4vw,40px)}
+.hero{position:relative;isolation:isolate;background:linear-gradient(110deg,transparent 25%,#8164ff20);border-bottom:1px solid var(--line)}
+.art{position:absolute;right:0;bottom:0;width:55%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 46%);color:var(--accent)}
+.eyebrow{display:flex;align-items:center;gap:9px;text-transform:uppercase;font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.6px;color:var(--accent)}
+.eyebrow:before{content:"";width:18px;height:2px;background:currentColor}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,3.3vw,29px);line-height:1.28;letter-spacing:-.65px;margin:22px 0;font-weight:620;overflow-wrap:anywhere}
+.hero p{max-width:60%}.hero h1{font-size:clamp(34px,6vw,52px);letter-spacing:-2px;margin:12px 0 5px}
+h2{font-size:17px;letter-spacing:-.3px}
+p,small,footer,.meta{color:var(--muted)}
+small,footer,.meta{font-size:14px}
+.levels,.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 26px}
+.level{display:grid;grid-template-columns:1fr auto;text-align:left;padding:20px;background:var(--raised);gap:3px}
+.level svg{width:36px;height:36px;margin-bottom:16px;color:var(--blue)}
+.level:nth-child(2) svg{color:var(--gold)}
+.level:last-child svg{color:var(--accent)}
+.level strong{grid-column:1/-1;font-size:18px}
+.level small{font-weight:400;grid-column:1/-1}
+.radio{border:1px solid var(--muted);width:17px;height:17px;border-radius:50%;align-self:start}
+.level[aria-pressed=true]{background:var(--wash);border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
+[aria-pressed=true] .radio{border:5px solid var(--accent)}
+.primary{background:linear-gradient(#8064f6,#6849dc);border-color:#927afe;color:white;box-shadow:0 3px 12px #7453ff26,inset 0 1px #ffffff33;min-height:50px}
+.full{width:100%}
+footer{margin-top:22px;padding-bottom:30px;flex-wrap:wrap;font-size:13px}
+kbd,.num{border:1px solid var(--line);border-radius:6px;background:var(--raised);padding:3px 7px;font:13px ui-monospace,monospace}
+#notice{color:var(--gold);font-size:14px;text-align:center}
+.track{height:6px;border-radius:6px;background:var(--line);margin:14px 0 24px;overflow:hidden}
+.track div{height:100%;background:linear-gradient(90deg,#8467fc,#b49cff);animation:fill .4s ease}
+@keyframes fill{from{width:var(--from)}}
+pre{padding:17px;margin:16px 0 22px;border:1px solid var(--line);background:var(--code);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 "SFMono-Regular",Consolas,monospace;tab-size:2}
+.kw{color:var(--accent)}.str,.good{color:var(--green)}.fn{color:var(--blue)}.digit,.skip{color:var(--gold)}.bad{color:var(--red)}
+.option{width:100%;text-align:left;justify-content:start;margin:10px 0;padding:14px;font-weight:450;background:var(--raised);gap:14px;overflow-wrap:anywhere}
+.num{color:var(--muted);background:var(--panel);padding:6px 9px}
+.option.good,.option.bad{border-color:currentColor;background:color-mix(in srgb,currentColor 9%,var(--panel))}
+.option svg{margin-left:auto}
+.actions{margin-top:23px;flex-wrap:wrap;justify-content:flex-end}
+.actions button{flex:auto}
+.explain:focus{outline:none}.explain{margin-top:22px;animation:appear .3s}
+.explain p{margin-top:8px;color:var(--text)}
+.stats div{padding:16px;background:var(--raised);border-radius:12px;display:grid}
+.stats b{font-size:26px}
+.score{font-size:44px;letter-spacing:-2px;color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0 24px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:10px 2px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);font-size:13px}
+:is(th,td):first-child{text-align:left}
+.tag{display:inline-block;background:var(--raised);padding:5px 10px;border-radius:7px;margin:10px 6px 0 0;font-size:14px}
+@media(max-width:620px){
+header{padding:15px 0}main{margin-top:8px}.card{border-radius:16px}.hero,.pad{padding:20px}.art{opacity:.45;width:43%}.hero p{max-width:76%;font-size:14px}
+.levels{grid-template-columns:1fr;gap:9px;margin:14px 0 20px}
+.level{grid-template-columns:auto 1fr auto;gap:0 14px;padding:12px 15px}
+.level svg{grid-row:1/3;margin:0}.level strong,.level small{grid-column:2}.radio{grid-column:3;grid-row:1/3;align-self:center}
+.level strong{font-size:16px}.meta,small{font-size:13px}.stats{gap:5px}.stats div{padding:9px 6px}.stats small,th{font-size:11px}.stats small{overflow-wrap:anywhere}.stats{margin-inline:-6px}.meta{flex-wrap:wrap}
+.option{padding:11px;gap:9px;font-size:15px}.actions button{width:100%}pre{font-size:12px;padding:12px}.keys{display:none}footer{justify-content:center}.eyebrow{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="-12 -12 24 24" style="stroke-width:1"><circle r="1.9" fill="currentColor" stroke="none"/><ellipse rx="11" ry="4.3"/><ellipse rx="11" ry="4.3" transform="rotate(60)"/><ellipse rx="11" ry="4.3" transform="rotate(120)"/></svg>React Quiz</div><div class="tools"><button id="home" style="display:none">До меню</button><button id="theme"></button></div></header>
+<main></main>
+<footer><span id="save"></span><span class="keys"></span></footer>
+<div id="notice" role="status"></div>
+<script>
+'use strict';
+// Правильний варіант записано першим. Під час проходження порядок випадковий.
+// id має бути унікальним і сталим для відновлення збереженої спроби.
+const questions = [
+{ id:1, level:'Junior', topic:'JavaScript', text:'Що виведе консоль після сортування цін?',
+code:`const prices = [30, 5, 12]
+const sorted = prices.sort((a, b) => a - b)
+console.log(prices[0], sorted === prices)`,
+answers:['5, true','30, false','5, false'],
+why:'sort змінює масив на місці й повертає те саме посилання. Якщо ціни надійшли через props, спочатку скопіюй масив.',
+example:'const sorted = [...prices].sort((a, b) => a - b)' },
+{ id:2, level:'Junior', topic:'TypeScript', text:'Який виклик пройде перевірку TypeScript у strict mode?',
+code:`type Props = { price: number, label?: string }
+function Price({ price, label }: Props) {
+  return <span>{label} {price}</span>
+}`,
+answers:['<Price price={2599} />','<Price price="2599" />','<Price label="Ціна" />'],
+why:'Поле price обов’язкове й має бути числом. Лапки в JSX передають рядок. Знак питання після label дозволяє пропустити підпис.',
+example:'<Price price={2599} label="Ціна" />' },
+{ id:3, level:'Junior', topic:'Props', text:'Кошик зберігається в App. Як ProductCard має повідомити App про клік «Додати»?',
+answers:['Викликати передану через props функцію onAdd з товаром.','Змінити масив props.cart через push у картці.','Скопіювати кошик у локальний стан картки й оновити копію.'],
+why:'App володіє кошиком і передає обробник униз. Картка викликає його під час кліку. Локальна копія не оновила б лічильник у шапці.',
+example:`<button onClick={() => onAdd(product)}>
+  Додати
+</button>` },
+{ id:4, level:'Junior', topic:'State', text:'Що покаже лічильник після першого кліку?',
+code:`const [qty, setQty] = useState(1)
+function addTwo() {
+  setQty(qty + 1)
+  setQty(qty + 1)
+}
+return <button onClick={addTwo}>{qty}</button>`,
+answers:['2','3','1'],
+why:'Обидва виклики читають qty з одного рендеру й передають 2. Щоб отримати 3, передай функції. Кожна отримає результат попереднього оновлення.',
+example:`setQty(q => q + 1)
+setQty(q => q + 1)` },
+{ id:5, level:'Junior', topic:'React · списки', text:'Після сортування кількість у картці «переїхала» до іншого товару. Який key збереже локальний стан за товаром?',
+code:`items.map((item, index) =>
+  <ProductCard key={index} product={item} />
+)`,
+answers:['key={item.id} зі сталим унікальним ID','key={index} після сортування','key={Math.random()} при кожному рендері'],
+why:'React зіставляє сусідні елементи за ключами й типом. Індекс позначає позицію у списку, а випадковий ключ щоразу створює новий екземпляр.',
+example:'<ProductCard key={item.id} product={item} />' },
+{ id:6, level:'Junior', topic:'Hooks', text:'Де викликати useState для кількості, якщо картка іноді повертає null?',
+answers:['На верхньому рівні компонента до умовного return.','Після умовного return, щоб пропустити хук для відсутнього товару.','В обробнику першого кліку на кнопку кількості.'],
+why:'React пов’язує стан із порядком викликів хуків. Якщо під час одного рендеру пропустити useState, порядок може змінитися.',
+example:`const [qty, setQty] = useState(1)
+if (!product) return null` },
+{ id:7, level:'Junior', topic:'Форми', text:'Чому текст у цьому полі пошуку не змінюється під час введення?',
+code:`const [query, setQuery] = useState('')
+return <input value={query} />`,
+answers:['React задає значення з query, а обробника для оновлення стану немає.','Для введення потрібно додати атрибут name.','Поле з value можна редагувати лише всередині form.'],
+why:'Це кероване поле. Щоб новий текст залишився після рендеру, запиши його у стан під час onChange.',
+example:`<input value={query}
+  onChange={e => setQuery(e.target.value)} />` },
+{ id:8, level:'Junior', topic:'API · fetch', text:'Сервер повернув HTTP 404 з коректним JSON. Що станеться в браузері?',
+code:`try {
+  const res = await fetch('/api/products/42')
+  console.log(res.ok)
+} catch {
+  console.log('Помилка')
+}`,
+answers:['Консоль покаже false.','Спрацює catch і виведе «Помилка».','Консоль покаже true, бо JSON коректний.'],
+why:'fetch повертає Response навіть для HTTP 404. Властивість ok дорівнює true для статусів 200–299. Щоб обробити HTTP-помилку в catch, кинь її явно.',
+example:"if (!res.ok) throw new Error(String(res.status))" },
+{ id:9, level:'Junior', topic:'React Router', text:'Маршрут має шлях /products/:id. Як у компоненті прочитати 42 з адреси /products/42? ',
+answers:['const { id } = useParams()',"const id = useSearchParams()[0].get('id')","const id = useLocation().state.id"],
+why:'useParams повертає динамічні сегменти шляху як рядки. useSearchParams читає частину після знака питання. Дані state залежать від способу навігації.',
+example:`const { id } = useParams()
+console.log(id === '42')` },
+{ id:10, level:'Junior', topic:'Redux', text:'addItem створено через createSlice. Який рядок передасть дію редюсеру кошика?',
+code:`const dispatch = useDispatch()
+function handleClick() {
+  // Додати товар
+}`,
+answers:['dispatch(addItem(product))','addItem(product)','useSelector(addItem(product))'],
+why:'addItem створює об’єкт дії. dispatch надсилає його в store, де редюсер обчислює новий стан. Компонент читає результат через useSelector на верхньому рівні.',
+example:'const items = useSelector(state => state.cart.items)' },
+{ id:11, level:'Junior+', topic:'JavaScript · замикання', text:'На екрані qty дорівнює 1. Користувач клікає один раз. Що виведе таймер через секунду?',
+code:`function handleClick() {
+  setQty(qty + 1)
+  setTimeout(() => console.log(qty), 1000)
+}`,
+answers:['1, бо функція таймера замкнула значення цього рендеру.','2, бо React уже встиг завершити наступний рендер.','undefined, бо обробник кліку вже завершився.'],
+why:'Замикання зберігає доступ до змінних того виклику компонента, де створили обробник. Новий рендер має власну змінну qty. Для виведення саме запланованої кількості обчисли її до виклику сетера.',
+example:`const next = qty + 1
+setQty(next)
+setTimeout(() => console.log(next), 1000)` },
+{ id:12, level:'Junior+', topic:'TypeScript', text:'Який тип має action.payload всередині виділеної умовою гілки?',
+code:`type Action =
+  | { type: 'add', payload: Product }
+  | { type: 'remove', payload: string }
+
+function handle(action: Action) {
+  if (action.type === 'remove') {
+    console.log(action.payload)
+  }
+}`,
+answers:['string','Product | string','Product'],
+why:'Поле type має різні літеральні значення у двох варіантах об’єднання. Перевірка відсікає add, тому TypeScript дозволяє рядкові методи без приведення типу.',
+example:"if (action.type === 'remove') action.payload.trim()" },
+{ id:13, level:'Junior+', topic:'State', text:'Що отримаємо після оновлення ціни? Масив містить два різні об’єкти.',
+code:`const next = items.map((item, i) =>
+  i === 0 ? { ...item, price: 99 } : item
+)
+console.log(next === items,
+  next[0] === items[0], next[1] === items[1])`,
+answers:['false, false, true','false, false, false','true, false, true'],
+why:'map створив новий масив, а spread створив новий об’єкт тільки для першого товару. Другий товар зберіг посилання. Це дає змогу компоненту з memo пропустити рендер за незмінних props.' },
+{ id:14, level:'Junior+', topic:'Hooks · useEffect', text:'У пошуку кожна літера запускає окремий таймер. Що додати в кінець ефекту, щоб пошук спрацьовував після паузи?',
+code:`useEffect(() => {
+  const id = setTimeout(() => {
+    setFilter(query)
+  }, 300)
+}, [query])`,
+answers:['return () => clearTimeout(id)','return clearTimeout(id)','return () => setFilter(query)'],
+why:'React запускає повернену функцію перед наступним ефектом зі зміненим query та під час демонтування. Виклик clearTimeout без обгортки скасував би новий таймер одразу.',
+example:`useEffect(() => {
+  const id = setTimeout(() => setFilter(query), 300)
+  return () => clearTimeout(id)
+}, [query])` },
+{ id:15, level:'Junior+', topic:'Hooks · useRef', text:'Що буде на кнопці після трьох кліків, якщо інших причин для рендеру немає?',
+code:`const count = useRef(0)
+return (
+  <button onClick={() => count.current++}>
+    {count.current}
+  </button>
+)`,
+answers:['На кнопці 0, у count.current зберігається 3.','На кнопці 3, у count.current зберігається 3.','На кнопці 0, бо ref скидається при кожному кліку.'],
+why:'Запис у current не запускає рендер. Для даних, від яких залежить розмітка, використовуй стан. Ref зручно залишити для DOM-вузла або ідентифікатора таймера.',
+example:`const [count, setCount] = useState(0)
+return <button onClick={() => setCount(n => n + 1)}>
+  {count}
+</button>` },
+{ id:16, level:'Junior+', topic:'API · запити', text:'Покупець відкрив A, потім B. Запит A завершився останнім і замінив B. Як захистити стан, якщо load не підтримує скасування?',
+code:`useEffect(() => {
+  load(id).then(setProduct)
+}, [id])`,
+answers:['Створити локальний прапорець у кожному ефекті й перевіряти його перед записом.','Очистити product на початку кожного запиту.','Замінити then на await усередині асинхронної функції.'],
+why:'Запити можуть завершитися в довільному порядку. Очищення ефекту A змінить лише його прапорець. Відповідь B зможе оновити екран. Так само перевіряй актуальність перед записом помилки.',
+example:`useEffect(() => {
+  let active = true
+  load(id).then(data => {
+    if (active) setProduct(data)
+  })
+  return () => { active = false }
+}, [id])` },
+{ id:17, level:'Junior+', topic:'React Router', text:'Поточна адреса каталогу містить ?category=desk&page=3. Як змінити сортування, скинути сторінку до 1 і зберегти решту параметрів у посиланні?',
+code:'const [params, setParams] = useSearchParams()',
+answers:['Скопіювати params, змінити sort і page та передати копію в setParams.',"Викликати setParams({ sort: 'price', page: '1' }).","Викликати params.set для sort і page без навігації."],
+why:'setParams формує новий рядок запиту з переданих даних. Якщо передати тільки sort і page, зникне category. Сама зміна URLSearchParams не оновлює адресу.',
+example:`const next = new URLSearchParams(params)
+next.set('sort', 'price')
+next.set('page', '1')
+setParams(next)` },
+{ id:18, level:'Junior+', topic:'Форми', text:'У React Hook Form кнопка знову активна ще до відповіді API. save повертає Promise. Що виправити?',
+code:`const onSubmit = data => { save(data) }
+
+<form onSubmit={handleSubmit(onSubmit)}>
+  <button disabled={formState.isSubmitting}>
+    Зберегти
+  </button>
+</form>`,
+answers:['Повернути Promise з onSubmit, щоб handleSubmit міг дочекатися завершення.','Додати async перед data, залишивши тіло функції без змін.','Замінити isSubmitting на isDirty.'],
+why:'Фігурні дужки без return залишають результат save поза обробником. Саме слово async у такому разі поверне Promise, який завершиться завчасно. isDirty показує зміну полів.',
+example:`const onSubmit = async data => {
+  try {
+    await save(data)
+  } catch {
+    setError('root', { message: 'Не вдалося зберегти' })
+  }
+}` },
+{ id:19, level:'Junior+', topic:'Redux · селектори', text:'Змінився лише профіль. Чому цей селектор може спричинити повторний рендер кошика за стандартних налаштувань useSelector?',
+code:`const names = useSelector(state =>
+  state.cart.items.map(item => item.name)
+)`,
+answers:['map щоразу створює масив з новим посиланням.','useSelector завжди оновлює компонент після будь-якого dispatch.','map змінює початковий масив товарів у store.'],
+why:'useSelector за замовчуванням порівнює результати через ===. Винеси createSelector за межі компонента. Коли посилання на items збережено, можна повторно використати попередній результат.',
+example:`const selectNames = createSelector(
+  state => state.cart.items,
+  items => items.map(item => item.name)
+)` },
+{ id:20, level:'Junior+', topic:'Redux · RTK Query', text:'Два компоненти одночасно монтуються в одному store з порожнім кешем. Скільки HTTP-запитів піде за стандартних налаштувань і успішної відповіді?',
+code:`// ProductPage
+const product = useGetProductQuery('42')
+
+// ProductPreview
+const preview = useGetProductQuery('42')`,
+answers:['Один, обидва компоненти підпишуться на спільний запис.','Два, бо кожен виклик хука має окремий кеш.','Жодного до ручного виклику refetch.'],
+why:'RTK Query будує ключ із назви endpoint і серіалізованого аргументу. Другий підписник використає той самий запит. Для різних ID запити будуть окремими.',
+example:`const a = useGetProductQuery('42')
+const b = useGetProductQuery('43')` }
+]
+
+const $ = selector => document.querySelector(selector)
+const main = $('main')
+const levels = ['Junior','Junior+','Обидва рівні']
+const bank = new Map(questions.map(q => [q.id,q]))
+const key = 'react-junior-quiz.v1'
+let mode = 2, session = null, theme = 'dark', menu = true
+function storageError(){
+  $('#notice').textContent = 'Сховище недоступне. Прогрес діє лише до закриття або оновлення вкладки.'
+}
+try {
+  const data = JSON.parse(localStorage.getItem(key))
+  if(data){
+    if(data.theme === 'light') theme = 'light'
+    if(levels[data.mode]) mode = data.mode
+    const s = data.session
+    if(s && s.round.length && s.round.every(r => bank.has(r.id) && r.order.length === 3)
+      && s.index >= 0 && s.index <= s.round.length) session = s
+  }
+} catch { storageError() }
+function save(){
+  try { localStorage.setItem(key,JSON.stringify({theme,mode,session})) }
+  catch { storageError() }
+}
+const icons = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  moon:'<path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/>',
+  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  good:'<path d="m5 12 4 4L19 6"/>',
+  bad:'<path d="m6 6 12 12M6 18 18 6"/>'
+}
+const svg = path => '<svg aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>'
+const icon = name => svg(icons[name])
+function applyTheme(){
+  document.documentElement.dataset.theme = theme
+  const dark = theme === 'dark'
+  $('#theme').innerHTML = icon(dark?'sun':'moon')
+  $('#theme').title = dark?'Увімкнути світлу тему':'Увімкнути темну тему'
+  $('#theme').setAttribute('aria-label',$('#theme').title)
+}
+$('#theme').onclick = () => { theme = theme==='dark'?'light':'dark'; applyTheme(); save() }
+$('#home').onclick = () => showMenu()
+function shuffle(values){
+  const result = [...values]
+  for(let i=result.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1))
+    ;[result[i],result[j]] = [result[j],result[i]]
+  }
+  return result
+}
+const escapeText = str => str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function code(source){
+  if(!source) return ''
+  const re = /\/\/[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:const|let|if|return|function|type|async|await|try|catch|throw|new|true|false|null|string|number)\b|\b\d+\b|\b\w+(?=\()|[\s\S]/g
+  return '<pre><code>'+source.match(re).map(t=>{
+    const cls = t.startsWith('//')?'meta':/^['"]/.test(t)?'str':/^\d/.test(t)?'digit':/^(const|let|if|return|function|type|async|await|try|catch|throw|new|true|false|null|string|number)$/.test(t)?'kw':t.length>1?'fn':''
+    return cls?'<span class="'+cls+'">'+escapeText(t)+'</span>':escapeText(t)
+  }).join('')+'</code></pre>'
+}
+function art(){
+  let lines = ''
+  for(let i=0;i<36;i++){
+    lines += '<path d="M0 '+(105+i*3)+' C145 '+(260-i*6)+' 150 '+(-165+i*10)+' 310 '+(90+i*3)+' S470 '+(45-i*5)+' 520 70"/>'
+  }
+  return '<svg class="art" aria-hidden="true" viewBox="0 0 450 210" preserveAspectRatio="none"><g stroke-width=".85" opacity=".63">'+lines+'</g></svg>'
+}
+function layout(content,hints){
+  $('#home').style.display = menu?'none':'flex'
+  main.innerHTML = '<section class="card">'+content+'</section>'
+  $('.keys').innerHTML = hints
+  $('#save').textContent = $('#notice').textContent?'Локальна сесія':session?'Прогрес збережено у браузері':'Прогрес зберігається у браузері'
+  $('h1').tabIndex = -1
+  $('h1').focus({preventScroll:true})
+  window.scrollTo(0,0)
+}
+const pool = i => questions.filter(q=>i===2 || q.level===levels[i])
+function showMenu(){
+  menu = true
+  const pending = session && session.index < session.round.length
+  layout(`<div class="hero"><div class="eyebrow">Frontend Developer</div>
+    <h1>Співбесіда з React</h1><p>Від теорії до розбору коду на прикладах магазину.</p>${art()}</div>
+    <div class="pad"><h2>Вибери рівень</h2><div class="levels">
+    ${levels.map((level,i)=>`<button class="level" aria-pressed="${i===mode}">
+    ${svg('<path fill="currentColor" fill-opacity=".17" d="m2 7 10-5 10 5-10 5Z"/>'+['','<path d="m2 12 10 5 10-5"/>','<path d="m2 12 10 5 10-5M2 17l10 5 10-5"/>'][i])}
+    <span class="radio"></span><strong>${level}</strong><small>${pool(i).length} питань</small></button>`).join('')}
+    </div>
+    ${session?`<button class="full primary" id="resume">${pending?'Продовжити · '+(session.index+1)+' з '+session.round.length:'Останній результат'} ${icon('arrow')}</button>`:''}
+    <button class="full ${session?'':'primary'}" id="start" style="margin-top:${session?12:0}px">${session?'Почати новий тест':'Почати тест'} ${icon('arrow')}</button></div>`,
+    '<kbd>1–3</kbd> рівень &nbsp; <kbd>Enter</kbd> '+(session?'продовжити':'почати'))
+  document.querySelectorAll('.level').forEach((b,i)=>b.onclick=()=>{
+    mode=i
+    document.querySelectorAll('.level').forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
+    save()
+  })
+  if(session) $('#resume').onclick = render
+  $('#start').onclick = ()=>{
+    if(pending && !confirm('Почати новий тест? Поточну спробу буде замінено.')) return
+    session = {attempt:0,original:[]}
+    begin(pool(mode).map(q=>q.id))
+  }
+}
+function begin(ids){
+  session.index = 0
+  session.round = shuffle(ids).map(id=>({id,order:shuffle([0,1,2]),choice:null}))
+  save()
+  render()
+}
+function render(){
+  menu = false
+  const {index,round,attempt} = session
+  if(index===round.length) return results()
+  const {id,order,choice} = round[index]
+  const q = bank.get(id)
+  const answered = choice!==null
+  const done = index+Number(answered)
+  const status = choice===0?'good':choice===-1?'skip':'bad'
+  layout(`<div class="pad">
+    <div class="row meta"><span>${attempt?'Повторення '+attempt+' · ':''}${q.level}</span><span>Питання ${index+1} з ${round.length}</span></div>
+    <div class="track" role="progressbar" aria-label="Опрацьовано питань" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${round.length}"><div style="--from:${100*index/round.length}%;width:${100*done/round.length}%"></div></div>
+    <div class="eyebrow">${q.topic}</div><h1>${q.text}</h1>${code(q.code)}
+    ${order.map((a,i)=>{
+      const state = !answered?'':a===0?'good':a===choice?'bad':''
+      return `<button class="option ${state}" ${answered?'disabled':''}><span class="num">${i+1}</span><span>${escapeText(q.answers[a])}</span>${state?icon(state):''}</button>`
+    }).join('')}
+    ${answered?`<div class="explain" tabindex="-1"><h2 class="${status}">${choice===0?'Правильно!':choice===-1?'Пропущено':'Неправильно'} · Правильний варіант №${order.indexOf(0)+1}</h2><p>${q.why}</p>${code(q.example)}</div>
+    <button class="primary full" id="next">${done===round.length?'Показати результати':'Наступне питання'} ${icon('arrow')}</button>`:
+    '<div class="actions row"><button id="skip">НЕ ЗНАЮ</button></div>'}</div>`,
+    answered?'<kbd>Enter</kbd> далі':'<kbd>1–3</kbd> відповідь &nbsp; <kbd>0</kbd> не знаю')
+  if(answered){
+    $('#next').onclick = ()=>{ session.index++; save(); render() }
+    $('.explain').focus({preventScroll:true})
+    if($('#next').getBoundingClientRect().bottom>innerHeight) $('#next').scrollIntoView({block:'end'})
+  }else{
+    document.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>answer(order[i]))
+    $('#skip').onclick = ()=>answer(-1)
+  }
+}
+function answer(value){
+  const row = session.round[session.index]
+  if(row.choice!==null) return
+  row.choice = value
+  if(!session.attempt) session.original.push({id:row.id,choice:value})
+  save()
+  render()
+}
+function summary(rows){
+  const right = rows.filter(r=>r.choice===0).length
+  const skip = rows.filter(r=>r.choice===-1).length
+  return {right,skip,wrong:rows.length-right-skip,percent:Math.round(100*right/rows.length)}
+}
+function results(){
+  const {round,attempt,original} = session
+  const {right,wrong,skip,percent} = summary(round)
+  const missed = round.filter(r=>r.choice!==0)
+  const topics = new Map()
+  for(const row of missed){
+    const topic = bank.get(row.id).topic
+    topics.set(topic,(topics.get(topic)||0)+1)
+  }
+  layout(`<div class="pad"><div class="eyebrow">${attempt?'Повторення '+attempt:'Результат тесту'}</div>
+    <h1><span class="score">${percent}%</span> правильних відповідей</h1>
+    ${attempt?`<p>Перша спроба — ${summary(original).percent}% · Засвоєно ${original.length-missed.length} з ${original.length}</p>`:''}
+    <div class="stats"><div><b class="good">${right}</b><small>Правильно</small></div><div><b class="bad">${wrong}</b><small>Неправильно</small></div><div><b class="skip">${skip}</b><small>Пропущено</small></div></div>
+    <h2>За рівнями · ${attempt?'це повторення':'перша спроба'}</h2>
+    <table><thead><tr><th>Рівень</th><th aria-label="Правильно">✓</th><th aria-label="Неправильно">✕</th><th>Пропуски</th><th>Бал</th></tr></thead><tbody>
+    ${levels.slice(0,2).map(l=>{
+      const rows = round.filter(r=>bank.get(r.id).level===l)
+      if(!rows.length) return ''
+      const s = summary(rows)
+      return `<tr><td>${l}</td><td class="good">${s.right}</td><td class="bad">${s.wrong}</td><td>${s.skip}</td><td>${s.percent}%</td></tr>`
+    }).join('')}</tbody></table>
+    <h2>${missed.length?'Теми для повторення':'Усі питання засвоєно!'}</h2>
+    ${[...topics].sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span class="tag">${t} · ${n}</span>`).join('')}
+    <div class="row actions">${missed.length?`<button class="primary" id="retry">Повторити помилки й пропуски (${missed.length})</button>`:''}
+    <button id="new" class="${missed.length?'':'primary'}">Новий тест</button></div></div>`,
+    '<kbd>Enter</kbd> '+(missed.length?'повторити':'новий тест'))
+  if(missed.length) $('#retry').onclick = ()=>{ session.attempt++; begin(missed.map(r=>r.id)) }
+  $('#new').onclick = showMenu
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
+  if(e.repeat){if(e.key==='Enter') e.preventDefault();return}
+  let target
+  if(/^[123]$/.test(e.key)) target = document.querySelectorAll(menu?'.level':'.option')[Number(e.key)-1]
+  if(e.key==='0') target = $('#skip')
+  if(e.key==='Escape' && !menu) target = $('#home')
+  if(e.key==="Enter" && (!e.target.closest("button") || e.target.closest(".level"))) target = (e.target.closest(".level") && $("#start")) || $("#next") || $('#resume') || $('#start') || $('#retry') || $('#new')
+  if(target){ e.preventDefault(); target.click() }
+})
+applyTheme()
+if(session) render()
+else showMenu()
+</script>
+</body>
+</html>
